@@ -1403,6 +1403,33 @@
       }
     });
     car.addEventListener('pointercancel', function(){ startX = null; startY = null; });
+    /* hover to next — desktop mouse only: pointing at the photo cycles to the next slide */
+    var hoverTimer = null, hoverDelay = null;
+    var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function stopHover(){
+      if(hoverDelay){ clearTimeout(hoverDelay); hoverDelay = null; }
+      if(hoverTimer){ clearInterval(hoverTimer); hoverTimer = null; }
+    }
+    function startHover(){
+      if(!canHover || reduceMotion || slides.length < 2) return;
+      if(document.hidden) return;
+      stopHover();
+      hoverDelay = setTimeout(function(){
+        hoverDelay = null;
+        go(idx + 1);
+        hoverTimer = setInterval(function(){ go(idx + 1); }, 1300);
+      }, 500);
+    }
+    if(canHover && !reduceMotion){
+      car.addEventListener('mouseenter', startHover);
+      car.addEventListener('mouseleave', stopHover);
+      /* pause while using the arrows / dots / Size chart chip so clicks stay predictable */
+      Array.prototype.slice.call(car.querySelectorAll('.car-btn, .car-chip, .car-dots')).forEach(function(ctrl){
+        ctrl.addEventListener('mouseenter', stopHover);
+        ctrl.addEventListener('mouseleave', startHover);
+      });
+    }
     go(0);
   });
 
